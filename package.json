@@ -1,0 +1,10 @@
+{
+  "name": "runeccg-relay",
+  "version": "1.0.0",
+  "description": "RuneCCG 온라인 대전 중계 서버 (방 코드로 두 사람의 메시지를 전달)",
+  "main": "relay.js",
+  "private": true,
+  "scripts": { "start": "node relay.js", "test": "node test.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
