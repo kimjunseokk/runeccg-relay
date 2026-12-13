@@ -14,11 +14,16 @@ function eq(a, b, what) { if (JSON.stringify(a) !== JSON.stringify(b)) { console
   await new Promise(r => setTimeout(r, 200));
   const a = client(), b = client(), c = client();
   await Promise.all([a.open(), b.open(), c.open()]);
-  a.send({ t: 'create' }); const cr = await a.next(); eq(cr.t, 'created', 'create'); eq(/^[A-Z2-9]{4}$/.test(cr.room), true, 'code format');
+  a.send({ t: 'create', name: '말쿠트|팬,', nexus: '말쿠트', pub: true }); const cr = await a.next(); eq(cr.t, 'created', 'create'); eq(/^[A-Z2-9]{4}$/.test(cr.room), true, 'code format');
+  c.send({ t: 'create', name: '비공개', nexus: '호드', pub: false }); const cp = await c.next(); eq(cp.t, 'created', 'private create');
+  b.send({ t: 'list' }); const ls = await b.next();
+  eq(ls.t, 'rooms', 'list'); eq(ls.list.length, 1, 'only public rooms listed'); eq(ls.list[0].room, cr.room, 'listed code'); eq(ls.list[0].name, '말쿠트팬', 'name sanitized');
+  c.send({ t: 'leave' });
   b.send({ t: 'join', room: 'zzzz' }); eq((await b.next()).t, 'error', 'join wrong code');
   b.send({ t: 'join', room: cr.room.toLowerCase() }); eq(await b.next(), { t: 'joined', room: cr.room }, 'join (lowercase ok)');
   eq(await a.next(), { t: 'peer_joined' }, 'host notified');
   c.send({ t: 'join', room: cr.room }); eq((await c.next()).t, 'error', 'third player refused');
+  c.send({ t: 'list' }); eq((await c.next()).list.length, 0, 'full room hidden from list');
   a.send({ t: 'msg', d: 'hello|1' }); eq(await b.next(), { t: 'msg', d: 'hello|1' }, 'host → guest');
   b.send({ t: 'msg', d: '9|1|0|0|0|0||1' }); eq(await a.next(), { t: 'msg', d: '9|1|0|0|0|0||1' }, 'guest → host');
   a.send({ t: 'ping' }); eq(await a.next(), { t: 'pong' }, 'ping');
